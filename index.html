@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pi Lingo Bridge - Learn Arabic with AI & Pi</title>
+  <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+  <style>
+    :root {
+      --primary: #5c2d91;
+      --primary-dark: #431d6e;
+      --accent: #f59e0b;
+      --bg: #f8f7fc;
+      --card: #ffffff;
+      --text: #1e1b2e;
+      --muted: #64607a;
+      --border: #e5e0f0;
+      --success: #15803d;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 18px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand { font-size: 1.2rem; font-weight: 800; }
+    .badge {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.28);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+    }
+    .container { max-width: 760px; margin: 16px auto; padding: 0 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(92,45,145,0.05);
+    }
+    h2 { font-size: 1.05rem; margin-bottom: 10px; color: var(--primary); }
+    p { font-size: 0.92rem; color: var(--muted); line-height: 1.5; }
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { background: var(--primary-dark); }
+    button.secondary { background: #ede9fe; color: var(--primary); }
+    button.gold { background: var(--accent); color: #1e1b2e; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
+    .phrase-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+      background: #fcfbfe;
+    }
+    .ar { font-size: 1.45rem; font-weight: 800; direction: rtl; text-align: right; color: var(--text); }
+    .tr { font-size: 0.9rem; font-weight: 700; color: var(--primary); margin-top: 4px; }
+    .en { font-size: 0.88rem; color: var(--muted); margin-top: 2px; }
+    .quiz-opt { display: block; width: 100%; text-align: left; margin-top: 8px; }
+    .status { margin-top: 10px; font-size: 0.86rem; font-weight: 700; color: var(--success); }
+    .chat-log {
+      max-height: 220px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 10px;
+      background: #faf9fd;
+      font-size: 0.88rem;
+    }
+    .msg { margin-bottom: 8px; padding: 8px 10px; border-radius: 10px; }
+    .msg.ai { background: #f3e8ff; color: var(--text); }
+    .msg.user { background: #e0f2fe; color: var(--text); text-align: right; }
+    input[type="text"] {
+      flex: 1;
+      min-width: 180px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="brand">Pi Lingo Bridge</div>
+      <div style="font-size:0.78rem;opacity:0.9;">Bite-sized Arabic & AI Tutor on Pi</div>
+    </div>
+    <span class="badge" id="netBadge">Testnet Ready</span>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <h2>1. Pi Account & Session</h2>
+      <p id="userStatus">Sign in with your Pi account inside Pi Browser to save progress.</p>
+      <div class="row">
+        <button id="loginBtn" onclick="signInWithPi()">Sign in with Pi</button>
+        <button class="gold" onclick="testPiPayment()">Test Payment (0.01 Pi)</button>
+      </div>
+      <div class="status" id="actionLog"></div>
+    </div>
+
+    <div class="card">
+      <h2>2. Lesson 1: Greetings & Introduction</h2>
+      <p>Learn essential daily Arabic phrases with diacritics, transliteration, and English meaning.</p>
+
+      <div class="phrase-box">
+        <div class="ar">السَّلَامُ عَلَيْكُمْ</div>
+        <div class="tr">As-salamu alaykum</div>
+        <div class="en">Peace be upon you (Common greeting)</div>
+      </div>
+
+      <div class="phrase-box">
+        <div class="ar">أَهْلًا بِكَ / أَهْلًا بِكِ</div>
+        <div class="tr">Ahlan bika (to male) / Ahlan biki (to female)</div>
+        <div class="en">Welcome</div>
+      </div>
+
+      <div class="phrase-box">
+        <div class="ar">مَا اسْمُكَ؟</div>
+        <div class="tr">Ma ismuka?</div>
+        <div class="en">What is your name?</div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <p style="font-weight:700;color:var(--text);">Quick Check: How do you say "Welcome" in Arabic?</p>
+        <button class="secondary quiz-opt" onclick="checkQuiz(false, this)">Ma ismuka?</button>
+        <button class="secondary quiz-opt" onclick="checkQuiz(true, this)">Ahlan bika</button>
+        <div class="status" id="quizResult"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>3. AI Arabic Tutor (Starter Practice)</h2>
+      <p>Try greeting the tutor in Arabic or English (e.g., "Marhaba", "How do I say thank you?").</p>
+      <div class="chat-log" id="chatLog">
+        <div class="msg ai"><strong>AI Tutor:</strong> مَرْحَبًا! (Marhaban - Hello!) Ready to practice Arabic greetings?</div>
+      </div>
+      <div class="row">
+        <input type="text" id="chatInput" placeholder="Type your message..." />
+        <button onclick="sendTutorMsg()">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const Pi = window.Pi;
+    if (Pi) {
+      Pi.init({ version: "2.0", sandbox: true });
+    }
+
+    function logMsg(text) {
+      document.getElementById("actionLog").textContent = text;
+    }
+
+    async function signInWithPi() {
+      if (!Pi) {
+        logMsg("Pi SDK not detected. Open inside Pi Browser for live Pi sign-in.");
+        return;
+      }
+      try {
+        const scopes = ["username", "payments"];
+        const auth = await Pi.authenticate(scopes, onIncompletePaymentFound);
+        document.getElementById("userStatus").textContent =
+          "Signed in as @" + auth.user.username;
+        logMsg("Authenticated successfully with Pi account.");
+      } catch (err) {
+        logMsg("Sign-in cancelled or failed: " + (err.message || err));
+      }
+    }
+
+    function onIncompletePaymentFound(payment) {
+      logMsg("Incomplete payment found: " + payment.identifier);
+    }
+
+    async function testPiPayment() {
+      if (!Pi) {
+        logMsg("Pi SDK not detected. Open inside Pi Browser to test Pi payments.");
+        return;
+      }
+      try {
+        await Pi.createPayment({
+          amount: 0.01,
+          memo: "Pi Lingo Bridge - Starter Lesson Unlock",
+          metadata: { lessonId: "lesson_1" }
+        }, {
+          onReadyForServerApproval: (paymentId) => {
+            logMsg("Payment ready for approval: " + paymentId);
+          },
+          onReadyForServerCompletion: (paymentId, txid) => {
+            logMsg("Payment completed! TXID: " + txid);
+          },
+          onCancel: () => logMsg("Payment cancelled."),
+          onError: (error) => logMsg("Payment error: " + (error.message || error))
+        });
+      } catch (err) {
+        logMsg("Payment failed: " + (err.message || err));
+      }
+    }
+
+    function checkQuiz(isCorrect, btn) {
+      const res = document.getElementById("quizResult");
+      if (isCorrect) {
+        btn.style.background = "#dcfce7";
+        btn.style.color = "#15803d";
+        res.textContent = "Correct! أَهْلًا (Ahlan) means welcome.";
+      } else {
+        btn.style.background = "#fee2e2";
+        btn.style.color = "#b91c1c";
+        res.textContent = "Not quite. Try 'Ahlan bika'.";
+      }
+    }
+
+    function sendTutorMsg() {
+      const input = document.getElementById("chatInput");
+      const val = input.value.trim();
+      if (!val) return;
+      const log = document.getElementById("chatLog");
+
+      const userDiv = document.createElement("div");
+      userDiv.className = "msg user";
+      userDiv.textContent = val;
+      log.appendChild(userDiv);
+
+      const lower = val.toLowerCase();
+      let reply = "Great effort! To say 'Thank you', use شُكْرًا (Shukran).";
+      if (lower.includes("hello") || lower.includes("hi") || lower.includes("marhaba") || lower.includes("salam")) {
+        reply = "أَهْلًا بِكَ! (Ahlan bika - Welcome!) Try asking: 'Kaifa haluka?' (How are you?)";
+      } else if (lower.includes("name")) {
+        reply = "To say 'My name is...', say: اِسْمِي... (Ismi...) followed by your name.";
+      }
+
+      const aiDiv = document.createElement("div");
+      aiDiv.className = "msg ai";
+      aiDiv.innerHTML = "<strong>AI Tutor:</strong> " + reply;
+      log.appendChild(aiDiv);
+
+      input.value = "";
+      log.scrollTop = log.scrollHeight;
+    }
+  </script>
+</body>
+</html>
