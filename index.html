@@ -32,7 +32,7 @@
       white-space: nowrap;
     }
     .container {
-      max-width: 720px;
+      max-width: 760px;
       margin: 20px auto;
       padding: 0 16px;
     }
@@ -68,6 +68,19 @@
     button.secondary {
       background: #ede9fe;
       color: #4c1d95;
+      font-weight: bold;
+    }
+    button.tab-btn {
+      background: #f3f4f6;
+      color: #374151;
+      border: 1px solid #d1d5db;
+      font-size: 0.88rem;
+      padding: 8px 12px;
+    }
+    button.tab-btn.active {
+      background: #5b21b6;
+      color: #ffffff;
+      border-color: #5b21b6;
       font-weight: bold;
     }
     .mode-banner {
@@ -110,17 +123,36 @@
       padding: 10px 12px;
       border-radius: 8px;
     }
+    .lesson-header {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #f5f3ff;
+      border-left: 4px solid #5b21b6;
+    }
+    .lesson-title {
+      font-weight: bold;
+      color: #4c1d95;
+      font-size: 1rem;
+    }
+    .lesson-desc {
+      font-size: 0.86rem;
+      color: #4b5563;
+      margin-top: 3px;
+    }
     .phrase-box {
       border: 1px solid #e5e7eb;
       border-radius: 8px;
       padding: 12px;
       margin-top: 10px;
+      background: #ffffff;
     }
     .ar {
-      font-size: 1.4rem;
+      font-size: 1.45rem;
       text-align: right;
       direction: rtl;
       margin-bottom: 4px;
+      color: #111827;
     }
     .tr {
       font-weight: bold;
@@ -130,18 +162,39 @@
       color: #6b7280;
       font-size: 0.92rem;
     }
+    .quick-prompts {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .chip-btn {
+      background: #f5f3ff;
+      color: #5b21b6;
+      border: 1px solid #ddd6fe;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+    }
     .chat-log {
-      max-height: 220px;
+      max-height: 260px;
       overflow-y: auto;
       border: 1px solid #e5e7eb;
       border-radius: 8px;
-      padding: 10px;
+      padding: 12px;
       margin-bottom: 10px;
       background: #fafafa;
     }
     .msg {
-      margin-bottom: 8px;
+      margin-bottom: 10px;
       font-size: 0.92rem;
+      line-height: 1.45;
+    }
+    .msg.ai {
+      background: #f5f3ff;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #ede9fe;
     }
     input[type="text"] {
       flex: 1;
@@ -194,28 +247,32 @@
     </div>
 
     <div class="card">
-      <h2>2. Lesson 1: Greetings &amp; Introduction</h2>
-      <p>Learn essential daily Arabic phrases with diacritics, transliteration, and English meaning.</p>
-      <div class="phrase-box">
-        <div class="ar">السَّلَامُ عَلَيْكُمْ</div>
-        <div class="tr">As-salamu alaykum</div>
-        <div class="en">Peace be upon you (Common greeting)</div>
+      <h2>2. Bite-Sized Arabic Lessons</h2>
+      <p>Select a lesson below or view all lessons to practice Arabic phrases with diacritics, transliteration, and English meaning.</p>
+      <div class="row" id="lessonTabs">
+        <button class="tab-btn active" data-lesson="lesson1" onclick="selectLesson('lesson1')">Lesson 1: Greetings</button>
+        <button class="tab-btn" data-lesson="lesson2" onclick="selectLesson('lesson2')">Lesson 2: Introductions &amp; Thanks</button>
+        <button class="tab-btn" data-lesson="lesson3" onclick="selectLesson('lesson3')">Lesson 3: Daily &amp; Numbers</button>
+        <button class="tab-btn" data-lesson="all" onclick="selectLesson('all')">All Lessons</button>
       </div>
-      <div class="phrase-box">
-        <div class="ar">أَهْلًا بِكَ / أَهْلًا بِكِ</div>
-        <div class="tr">Ahlan bika (to male) / Ahlan biki (to female)</div>
-        <div class="en">Welcome</div>
-      </div>
+      <div id="lessonsContainer"></div>
     </div>
 
     <div class="card">
-      <h2>3. AI Arabic Tutor (Starter Practice)</h2>
-      <p>Try greeting the tutor in Arabic or English.</p>
+      <h2>3. AI Arabic Tutor (Interactive Practice)</h2>
+      <p>Try greeting, introducing yourself, asking how someone is, thanking, or practicing numbers in Arabic or English.</p>
+      <div class="quick-prompts">
+        <button class="chip-btn" onclick="useQuickPrompt('Salam alaykum')">Salam alaykum</button>
+        <button class="chip-btn" onclick="useQuickPrompt('How are you?')">How are you?</button>
+        <button class="chip-btn" onclick="useQuickPrompt('My name is Sara')">My name is Sara</button>
+        <button class="chip-btn" onclick="useQuickPrompt('Thank you')">Thank you</button>
+        <button class="chip-btn" onclick="useQuickPrompt('Numbers 1 to 3')">Numbers 1 to 3</button>
+      </div>
       <div class="chat-log" id="chatLog">
-        <div class="msg ai"><strong>AI Tutor:</strong> Marhaba! Type "Salam" or "Hello" to start practicing Arabic.</div>
+        <div class="msg ai"><strong>AI Tutor:</strong> مَرْحَبًا (Marhaba)! Try saying "Salam", "How are you?", "My name is...", or "Thank you" to practice Arabic.</div>
       </div>
       <div class="row">
-        <input type="text" id="chatInput" placeholder="Type a greeting or question..." />
+        <input type="text" id="chatInput" placeholder="Type a greeting, introduction, or question..." onkeydown="if(event.key==='Enter') sendTutorMsg();" />
         <button onclick="sendTutorMsg()">Send</button>
       </div>
     </div>
@@ -226,6 +283,113 @@
     var currentUser = null;
     var isDemoSimulation = true;
     var piInitialized = false;
+
+    var LESSONS = {
+      lesson1: {
+        title: "Lesson 1: Greetings & Introduction",
+        desc: "Essential daily Arabic greetings and welcoming phrases.",
+        phrases: [
+          {
+            ar: "السَّلَامُ عَلَيْكُمْ",
+            tr: "As-salamu alaykum",
+            en: "Peace be upon you (Common greeting)"
+          },
+          {
+            ar: "أَهْلًا بِكَ / أَهْلًا بِكِ",
+            tr: "Ahlan bika (to male) / Ahlan biki (to female)",
+            en: "Welcome"
+          },
+          {
+            ar: "صَبَاحُ الْخَيْرِ",
+            tr: "Sabah al-khayr",
+            en: "Good morning"
+          }
+        ]
+      },
+      lesson2: {
+        title: "Lesson 2: Introductions, Well-being & Gratitude",
+        desc: "Introduce yourself, ask how someone is doing, and express thanks.",
+        phrases: [
+          {
+            ar: "مَا اسْمُكَ؟ / مَا اسْمُكِ؟",
+            tr: "Ma ismuka? (to male) / Ma ismuki? (to female)",
+            en: "What is your name?"
+          },
+          {
+            ar: "كَيْفَ حَالُكَ؟ / كَيْفَ حَالُكِ؟",
+            tr: "Kayfa haluka? (to male) / Kayfa haluki? (to female)",
+            en: "How are you?"
+          },
+          {
+            ar: "شُكْرًا جَزِيلًا",
+            tr: "Shukran jazilan",
+            en: "Thank you very much"
+          }
+        ]
+      },
+      lesson3: {
+        title: "Lesson 3: Essential Numbers & Everyday Phrases",
+        desc: "Basic Arabic numbers (1–3) and useful conversation expressions.",
+        phrases: [
+          {
+            ar: "وَاحِد (١) — اِثْنَان (٢) — ثَلَاثَة (٣)",
+            tr: "Wahid (1) — Ithnan (2) — Thalatha (3)",
+            en: "One, Two, Three"
+          },
+          {
+            ar: "نَعَمْ / لَا",
+            tr: "Na'am / La",
+            en: "Yes / No"
+          },
+          {
+            ar: "مَعَ السَّلَامَةِ",
+            tr: "Ma'a as-salama",
+            en: "Goodbye (Go in peace)"
+          }
+        ]
+      }
+    };
+
+    function renderLessons(selectedKey) {
+      var container = document.getElementById("lessonsContainer");
+      if (!container) return;
+
+      var keys = selectedKey === "all" ? Object.keys(LESSONS) : [selectedKey];
+      var html = "";
+
+      for (var i = 0; i < keys.length; i++) {
+        var lesson = LESSONS[keys[i]];
+        if (!lesson) continue;
+
+        html += '<div class="lesson-header">';
+        html += '<div class="lesson-title">' + lesson.title + "</div>";
+        html += '<div class="lesson-desc">' + lesson.desc + "</div>";
+        html += "</div>";
+
+        for (var j = 0; j < lesson.phrases.length; j++) {
+          var p = lesson.phrases[j];
+          html += '<div class="phrase-box">';
+          html += '<div class="ar">' + p.ar + "</div>";
+          html += '<div class="tr">' + p.tr + "</div>";
+          html += '<div class="en">' + p.en + "</div>";
+          html += "</div>";
+        }
+      }
+
+      container.innerHTML = html;
+    }
+
+    function selectLesson(key) {
+      var buttons = document.querySelectorAll("#lessonTabs .tab-btn");
+      for (var i = 0; i < buttons.length; i++) {
+        if (buttons[i].getAttribute("data-lesson") === key) {
+          buttons[i].classList.add("active");
+        } else {
+          buttons[i].classList.remove("active");
+        }
+      }
+      renderLessons(key);
+    }
 
     function ensurePiInit() {
       var sdk = window.Pi;
@@ -401,6 +565,41 @@
       }
     }
 
+    function generateTutorReply(rawText) {
+      var clean = rawText.toLowerCase().trim();
+
+      if (clean.indexOf("salam") !== -1 || clean.indexOf("سلام") !== -1 || clean.indexOf("hello") !== -1 || clean.indexOf("hi") !== -1 || clean.indexOf("مرحبا") !== -1 || clean.indexOf("marhaba") !== -1) {
+        return "وَعَلَيْكُمُ السَّلَامُ وَرَحْمَةُ اللَّهِ (Wa alaykum as-salam wa rahmatullah)! Great greeting. Try asking: <em>\"Kayfa haluka?\"</em> (How are you?)";
+      }
+
+      if (clean.indexOf("how are you") !== -1 || clean.indexOf("kayfa") !== -1 || clean.indexOf("كيف حالك") !== -1 || clean.indexOf("عامل ايه") !== -1) {
+        return "أَنَا بِخَيْرٍ، وَالْحَمْدُ لِلَّهِ! وَأَنْتَ / أَنْتِ؟ (Ana bikhayr, walhamdulillah! And you?)";
+      }
+
+      if (clean.indexOf("my name is") !== -1 || clean.indexOf("ismi") !== -1 || clean.indexOf("اسمي") !== -1) {
+        var namePart = rawText.replace(/my name is/i, "").replace(/اسمي/i, "").trim();
+        var spokenName = namePart ? " " + namePart : "";
+        return "أَهْلًا بِكَ يَا" + spokenName + "! (Ahlan bika!) In Arabic, \"My name is...\" is <strong>اِسْمِي...</strong> (Ismi...).";
+      }
+
+      if (clean.indexOf("thank") !== -1 || clean.indexOf("shukran") !== -1 || clean.indexOf("شكرا") !== -1) {
+        return "عَفْوًا! (Afwan — You're welcome!) You can also say <strong>شُكْرًا جَزِيلًا</strong> (Shukran jazilan) for \"Thank you very much.\"";
+      }
+
+      if (clean.indexOf("number") !== -1 || clean.indexOf("1") !== -1 || clean.indexOf("2") !== -1 || clean.indexOf("3") !== -1 || clean.indexOf("ارقام") !== -1 || clean.indexOf("أرقام") !== -1) {
+        return "Arabic numbers 1 to 3: <strong>وَاحِد (١)</strong> Wahid, <strong>اِثْنَان (٢)</strong> Ithnan, <strong>ثَلَاثَة (٣)</strong> Thalatha.";
+      }
+
+      return "Nice try! You wrote: \"" + rawText.replace(/</g, "&lt;") + "\". Practice saying <strong>مَرْحَبًا</strong> (Marhaba = Hello) or <strong>شُكْرًا</strong> (Shukran = Thank you).";
+    }
+
+    function useQuickPrompt(text) {
+      var input = document.getElementById("chatInput");
+      if (!input) return;
+      input.value = text;
+      sendTutorMsg();
+    }
+
     function sendTutorMsg() {
       var input = document.getElementById("chatInput");
       var chatLog = document.getElementById("chatLog");
@@ -414,14 +613,14 @@
 
       var replyDiv = document.createElement("div");
       replyDiv.className = "msg ai";
-      replyDiv.innerHTML =
-        "<strong>AI Tutor:</strong> أَهْلًا وَسَهْلًا (Ahlan wa sahlan)! Keep practicing your daily Arabic greetings.";
+      replyDiv.innerHTML = "<strong>AI Tutor:</strong> " + generateTutorReply(text);
       chatLog.appendChild(replyDiv);
 
       input.value = "";
       chatLog.scrollTop = chatLog.scrollHeight;
     }
 
+    renderLessons("lesson1");
     ensurePiInit();
   </script>
 </body>
