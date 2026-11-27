@@ -444,7 +444,7 @@
       } else {
         btn.textContent = "Mode: Live SDK Flow";
         desc.innerHTML =
-          "<strong>Live SDK Flow:</strong> Calls <code>Pi.createPayment</code> directly inside Pi Browser. Without a backend server calling <code>/approve</code> and <code>/complete</code>, Wallet approval will time out.";
+          "<strong>Live SDK Flow:</strong> Calls <code>Pi.createPayment</code> directly inside Pi Browser. Without a backend server calling <code>/approve</code> and <code>/complete</code>, Wallet approval will fail or time out.";
         logMsg("Switched to Live SDK Flow mode.");
       }
     }
@@ -519,6 +519,7 @@
     }
 
     async function testPiPayment() {
+      var payBtn = document.getElementById("payBtn");
       var sdk = ensurePiInit();
 
       if (!currentUser) {
@@ -539,60 +540,85 @@
       }
 
       if (!sdk) {
-        logMsg("Pi SDK not detected. Open inside Pi Browser.");
+        logMsg("Pi SDK not detected. Switch to Demo Simulation or open inside Pi Browser.");
         return;
       }
 
+      payBtn.disabled = true;
       setPaymentSteps(
         "In progress — Calling Pi.createPayment (0.01 Pi)...",
         "Waiting — Needs server approval callback",
         "Waiting — Needs server completion callback"
       );
+      logMsg("Opening Live SDK payment prompt (requires backend /approve & /complete for full settlement)...");
+
+      var payTimeout = new Promise(function (_, reject) {
+        setTimeout(function () {
+          reject(new Error("Live payment requires a backend /approve endpoint to complete."));
+        }, 10000);
+      });
 
       try {
-        await sdk.createPayment(
-          {
-            amount: 0.01,
-            memo: "Pi Lingo Bridge Testnet Payment (0.01 Pi)",
-            metadata: { lesson: "test-0.01-pi" }
-          },
-          {
-            onReadyForServerApproval: function (paymentId) {
-              setPaymentSteps(
-                "Done — Payment created (" + paymentId + ")",
-                "Action Required — Send paymentId to backend /approve",
-                "Waiting — Pending server approval"
-              );
-              logMsg("Payment ready for server approval: " + paymentId);
+        await Promise.race([
+          sdk.createPayment(
+            {
+              amount: 0.01,
+              memo: "Pi Lingo Bridge Testnet Payment (0.01 Pi)",
+              metadata: { lesson: "test-0.01-pi" }
             },
-            onReadyForServerCompletion: function (paymentId, txid) {
-              setPaymentSteps(
-                "Done — Payment created (" + paymentId + ")",
-                "Done — Server approved",
-                "Action Required — Send txid (" + txid + ") to backend /complete"
-              );
-              logMsg("Payment ready for server completion. TXID: " + txid);
-            },
-            onCancel: function (paymentId) {
-              setPaymentSteps(
-                "Cancelled — Payment (" + (paymentId || "n/a") + ") cancelled",
-                "Stopped — No server approval performed",
-                "Stopped — No funds transferred"
-              );
-              logMsg("Payment cancelled by user.");
-            },
-            onError: function (error) {
-              setPaymentSteps(
-                "Failed — Check SDK / Wallet status",
-                "Stopped — Server approval not completed",
-                "Stopped — No funds transferred"
-              );
-              logMsg("Payment failed: " + (error && error.message ? error.message : error));
+            {
+              onReadyForServerApproval: function (paymentId) {
+                setPaymentSteps(
+                  "Done — Payment created (" + paymentId + ")",
+                  "Action Required — Backend /approve needed",
+                  "Waiting — Pending server approval"
+                );
+                logMsg("Payment created (" + paymentId + "). No backend /approve connected on static GitHub Pages.");
+              },
+              onReadyForServerCompletion: function (paymentId, txid) {
+                setPaymentSteps(
+                  "Done — Payment created (" + paymentId + ")",
+                  "Done — Server approved",
+                  "Action Required — Backend /complete needed (" + txid + ")"
+                );
+                logMsg("Payment ready for server completion. TXID: " + txid);
+              },
+              onCancel: function (paymentId) {
+                setPaymentSteps(
+                  "Cancelled — Payment (" + (paymentId || "n/a") + ") cancelled",
+                  "Stopped — No server approval performed",
+                  "Stopped — No funds transferred"
+                );
+                logMsg("Payment cancelled by user.");
+              },
+              onError: function (error) {
+                setPaymentSteps(
+                  "Failed — Check Wallet / Backend / App status",
+                  "Stopped — Server approval not completed",
+                  "Stopped — No funds transferred"
+                );
+                logMsg(
+                  "Live payment did not complete: " +
+                    (error && error.message ? error.message : error) +
+                    " (Tip: use Mode: Demo Simulation for static preview)."
+                );
+              }
             }
-          }
-        );
+          ),
+          payTimeout
+        ]);
       } catch (err) {
-        logMsg("Payment error: " + (err && err.message ? err.message : err));
+        setPaymentSteps(
+          "Paused / Failed — Static hosting has no backend /approve",
+          "Pending — Requires backend server + Server API Key",
+          "Pending — Requires backend /complete"
+        );
+        logMsg(
+          (err && err.message ? err.message : err) +
+            " Switch to 'Mode: Demo Simulation' to preview the full 3-step payment flow."
+        );
+      } finally {
+        payBtn.disabled = false;
       }
     }
 
