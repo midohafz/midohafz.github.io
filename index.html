@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pi Lingo Bridge</title>
-  <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <style>
     body {
       font-family: Arial, sans-serif;
@@ -63,4 +62,367 @@
       opacity: 0.65;
       cursor: not-allowed;
     }
-    
+    button.gold {
+      background: #d97706;
+    }
+    button.secondary {
+      background: #ede9fe;
+      color: #4c1d95;
+      font-weight: bold;
+    }
+    .mode-banner {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #faf5ff;
+      border: 1px solid #ddd6fe;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .step-box {
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 10px;
+      background: #f9fafb;
+      font-size: 0.84rem;
+    }
+    .step-title {
+      font-weight: bold;
+      color: #4c1d95;
+      margin-bottom: 4px;
+    }
+    .step-state {
+      color: #6b7280;
+      font-size: 0.8rem;
+    }
+    .status {
+      margin-top: 12px;
+      font-size: 0.9rem;
+      color: #374151;
+      word-break: break-word;
+      background: #f3f4f6;
+      padding: 10px 12px;
+      border-radius: 8px;
+    }
+    .phrase-box {
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .ar {
+      font-size: 1.4rem;
+      text-align: right;
+      direction: rtl;
+      margin-bottom: 4px;
+    }
+    .tr {
+      font-weight: bold;
+      color: #4b5563;
+    }
+    .en {
+      color: #6b7280;
+      font-size: 0.92rem;
+    }
+    .chat-log {
+      max-height: 220px;
+      overflow-y: auto;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 10px;
+      background: #fafafa;
+    }
+    .msg {
+      margin-bottom: 8px;
+      font-size: 0.92rem;
+    }
+    input[type="text"] {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="brand">Pi Lingo Bridge</div>
+      <div style="font-size:0.78rem;opacity:0.9;">Bite-sized Arabic &amp; AI Tutor on Pi</div>
+    </div>
+    <span class="badge" id="netBadge">Testnet Ready</span>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <h2>1. Pi Account &amp; Session</h2>
+      <p id="userStatus">Sign in with your Pi account inside Pi Browser to save progress.</p>
+      <div class="row">
+        <button id="loginBtn" onclick="signInWithPi()">Sign in with Pi</button>
+        <button class="gold" id="payBtn" onclick="testPiPayment()">Test Payment (0.01 Pi)</button>
+        <button class="secondary" id="modeToggleBtn" onclick="togglePaymentMode()">Mode: Demo Simulation</button>
+      </div>
+
+      <div class="mode-banner" id="paymentModeDesc">
+        <strong>Demo Simulation Mode (GitHub Pages):</strong> Shows the 3-step Pi payment flow clearly without blocking a live hackathon demo. Live <em>Server Approval</em> requires a backend endpoint using your Server API Key.
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-box">
+          <div class="step-title">1. Create Payment</div>
+          <div class="step-state" id="step1State">Pending — Calls Pi.createPayment (0.01 Pi)</div>
+        </div>
+        <div class="step-box">
+          <div class="step-title">2. Server Approval</div>
+          <div class="step-state" id="step2State">Pending — Backend approves paymentId via Pi API</div>
+        </div>
+        <div class="step-box">
+          <div class="step-title">3. Server Completion</div>
+          <div class="step-state" id="step3State">Pending — Backend completes txid on Pi API</div>
+        </div>
+      </div>
+
+      <div class="status" id="actionLog">Ready. Choose Sign in with Pi or Test Payment (0.01 Pi).</div>
+    </div>
+
+    <div class="card">
+      <h2>2. Lesson 1: Greetings &amp; Introduction</h2>
+      <p>Learn essential daily Arabic phrases with diacritics, transliteration, and English meaning.</p>
+      <div class="phrase-box">
+        <div class="ar">السَّلَامُ عَلَيْكُمْ</div>
+        <div class="tr">As-salamu alaykum</div>
+        <div class="en">Peace be upon you (Common greeting)</div>
+      </div>
+      <div class="phrase-box">
+        <div class="ar">أَهْلًا بِكَ / أَهْلًا بِكِ</div>
+        <div class="tr">Ahlan bika (to male) / Ahlan biki (to female)</div>
+        <div class="en">Welcome</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>3. AI Arabic Tutor (Starter Practice)</h2>
+      <p>Try greeting the tutor in Arabic or English.</p>
+      <div class="chat-log" id="chatLog">
+        <div class="msg ai"><strong>AI Tutor:</strong> Marhaba! Type "Salam" or "Hello" to start practicing Arabic.</div>
+      </div>
+      <div class="row">
+        <input type="text" id="chatInput" placeholder="Type a greeting or question..." />
+        <button onclick="sendTutorMsg()">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+  <script>
+    var currentUser = null;
+    var isDemoSimulation = true;
+    var piInitialized = false;
+
+    function ensurePiInit() {
+      var sdk = window.Pi;
+      if (!sdk) return null;
+      if (!piInitialized) {
+        try {
+          sdk.init({ version: "2.0", sandbox: false });
+          piInitialized = true;
+        } catch (e) {
+          logMsg("Pi init note: " + e.message);
+        }
+      }
+      return sdk;
+    }
+
+    function logMsg(text) {
+      var el = document.getElementById("actionLog");
+      if (el) el.textContent = text;
+    }
+
+    function setPaymentSteps(s1, s2, s3) {
+      document.getElementById("step1State").textContent = s1;
+      document.getElementById("step2State").textContent = s2;
+      document.getElementById("step3State").textContent = s3;
+    }
+
+    function togglePaymentMode() {
+      isDemoSimulation = !isDemoSimulation;
+      var btn = document.getElementById("modeToggleBtn");
+      var desc = document.getElementById("paymentModeDesc");
+
+      if (isDemoSimulation) {
+        btn.textContent = "Mode: Demo Simulation";
+        desc.innerHTML =
+          "<strong>Demo Simulation Mode (GitHub Pages):</strong> Shows the 3-step Pi payment flow clearly without blocking a live hackathon demo. Live <em>Server Approval</em> requires a backend endpoint using your Server API Key.";
+        logMsg("Switched to Demo Simulation mode.");
+      } else {
+        btn.textContent = "Mode: Live SDK Flow";
+        desc.innerHTML =
+          "<strong>Live SDK Flow:</strong> Calls <code>Pi.createPayment</code> directly inside Pi Browser. Without a backend server calling <code>/approve</code> and <code>/complete</code>, Wallet approval will time out.";
+        logMsg("Switched to Live SDK Flow mode.");
+      }
+    }
+
+    function onIncompletePaymentFound(payment) {
+      logMsg("Incomplete payment found: " + (payment.identifier || "pending"));
+    }
+
+    async function signInWithPi() {
+      var loginBtn = document.getElementById("loginBtn");
+      var sdk = ensurePiInit();
+
+      if (!sdk) {
+        if (isDemoSimulation) {
+          currentUser = { username: "midohafez55_demo" };
+          document.getElementById("userStatus").textContent =
+            "Demo Signed in as @" + currentUser.username;
+          logMsg("Pi SDK not found (external browser) — Demo Session activated.");
+        } else {
+          logMsg("Pi SDK not detected. Please open inside Pi Browser.");
+        }
+        return;
+      }
+
+      loginBtn.disabled = true;
+      loginBtn.textContent = "Connecting...";
+      logMsg("Requesting Pi authentication...");
+
+      try {
+        var auth = await sdk.authenticate(["username", "payments"], onIncompletePaymentFound);
+        currentUser = auth.user;
+        document.getElementById("userStatus").textContent =
+          "Signed in as @" + auth.user.username;
+        logMsg("Authenticated successfully with username and payments scopes.");
+      } catch (err) {
+        logMsg("Sign-in cancelled or failed: " + (err && err.message ? err.message : err));
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.textContent = "Sign in with Pi";
+      }
+    }
+
+    function runDemoPaymentSimulation(username) {
+      var mockPaymentId = "demo_pay_" + Date.now().toString().slice(-6);
+      var mockTxId = "demo_tx_" + Math.random().toString(36).substring(2, 10);
+
+      setPaymentSteps(
+        "Done — 0.01 Pi request initiated for @" + username,
+        "Simulated — Ready for backend /approve (" + mockPaymentId + ")",
+        "Simulated — Ready for backend /complete (" + mockTxId + ")"
+      );
+
+      logMsg(
+        "Demo Flow Completed (" + mockPaymentId + "). Connect a backend endpoint for real on-chain settlement."
+      );
+    }
+
+    async function testPiPayment() {
+      var sdk = ensurePiInit();
+
+      if (!currentUser) {
+        if (sdk) {
+          await signInWithPi();
+        } else if (isDemoSimulation) {
+          currentUser = { username: "midohafez55_demo" };
+          document.getElementById("userStatus").textContent =
+            "Demo Signed in as @" + currentUser.username;
+        }
+      }
+
+      var activeUsername = currentUser && currentUser.username ? currentUser.username : "midohafez55";
+
+      if (isDemoSimulation) {
+        runDemoPaymentSimulation(activeUsername);
+        return;
+      }
+
+      if (!sdk) {
+        logMsg("Pi SDK not detected. Open inside Pi Browser.");
+        return;
+      }
+
+      setPaymentSteps(
+        "In progress — Calling Pi.createPayment (0.01 Pi)...",
+        "Waiting — Needs server approval callback",
+        "Waiting — Needs server completion callback"
+      );
+
+      try {
+        await sdk.createPayment(
+          {
+            amount: 0.01,
+            memo: "Pi Lingo Bridge Testnet Payment (0.01 Pi)",
+            metadata: { lesson: "test-0.01-pi" }
+          },
+          {
+            onReadyForServerApproval: function (paymentId) {
+              setPaymentSteps(
+                "Done — Payment created (" + paymentId + ")",
+                "Action Required — Send paymentId to backend /approve",
+                "Waiting — Pending server approval"
+              );
+              logMsg("Payment ready for server approval: " + paymentId);
+            },
+            onReadyForServerCompletion: function (paymentId, txid) {
+              setPaymentSteps(
+                "Done — Payment created (" + paymentId + ")",
+                "Done — Server approved",
+                "Action Required — Send txid (" + txid + ") to backend /complete"
+              );
+              logMsg("Payment ready for server completion. TXID: " + txid);
+            },
+            onCancel: function (paymentId) {
+              setPaymentSteps(
+                "Cancelled — Payment (" + (paymentId || "n/a") + ") cancelled",
+                "Stopped — No server approval performed",
+                "Stopped — No funds transferred"
+              );
+              logMsg("Payment cancelled by user.");
+            },
+            onError: function (error) {
+              setPaymentSteps(
+                "Failed — Check SDK / Wallet status",
+                "Stopped — Server approval not completed",
+                "Stopped — No funds transferred"
+              );
+              logMsg("Payment failed: " + (error && error.message ? error.message : error));
+            }
+          }
+        );
+      } catch (err) {
+        logMsg("Payment error: " + (err && err.message ? err.message : err));
+      }
+    }
+
+    function sendTutorMsg() {
+      var input = document.getElementById("chatInput");
+      var chatLog = document.getElementById("chatLog");
+      var text = input.value.trim();
+      if (!text) return;
+
+      var userDiv = document.createElement("div");
+      userDiv.className = "msg";
+      userDiv.innerHTML = "<strong>You:</strong> " + text.replace(/</g, "&lt;");
+      chatLog.appendChild(userDiv);
+
+      var replyDiv = document.createElement("div");
+      replyDiv.className = "msg ai";
+      replyDiv.innerHTML =
+        "<strong>AI Tutor:</strong> أَهْلًا وَسَهْلًا (Ahlan wa sahlan)! Keep practicing your daily Arabic greetings.";
+      chatLog.appendChild(replyDiv);
+
+      input.value = "";
+      chatLog.scrollTop = chatLog.scrollHeight;
+    }
+
+    ensurePiInit();
+  </script>
+</body>
+</html>
