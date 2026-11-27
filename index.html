@@ -203,6 +203,17 @@
       border-radius: 8px;
       font-size: 0.95rem;
     }
+    footer {
+      text-align: center;
+      padding: 16px;
+      font-size: 0.86rem;
+      color: #6b7280;
+    }
+    footer a {
+      color: #5b21b6;
+      text-decoration: none;
+      font-weight: bold;
+    }
   </style>
 </head>
 <body>
@@ -277,6 +288,10 @@
       </div>
     </div>
   </div>
+
+  <footer>
+    Pi Lingo Bridge &bull; Developer: @midohafez55 &bull; <a href="./privacy.html">Privacy Policy</a>
+  </footer>
 
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <script>
@@ -443,29 +458,45 @@
       var sdk = ensurePiInit();
 
       if (!sdk) {
-        if (isDemoSimulation) {
-          currentUser = { username: "midohafez55_demo" };
-          document.getElementById("userStatus").textContent =
-            "Demo Signed in as @" + currentUser.username;
-          logMsg("Pi SDK not found (external browser) — Demo Session activated.");
-        } else {
-          logMsg("Pi SDK not detected. Please open inside Pi Browser.");
-        }
+        currentUser = { username: "guest_demo" };
+        document.getElementById("userStatus").textContent =
+          "Demo Signed in as @" + currentUser.username;
+        logMsg("External browser detected — Demo Session activated.");
         return;
       }
 
       loginBtn.disabled = true;
       loginBtn.textContent = "Connecting...";
-      logMsg("Requesting Pi authentication...");
+      logMsg("Requesting Pi authentication (waiting up to 6s)...");
+
+      var timeoutPromise = new Promise(function (_, reject) {
+        setTimeout(function () {
+          reject(new Error("Pi auth timed out (app may still be unverified for external accounts)."));
+        }, 6000);
+      });
 
       try {
-        var auth = await sdk.authenticate(["username", "payments"], onIncompletePaymentFound);
+        var auth = await Promise.race([
+          sdk.authenticate(["username", "payments"], onIncompletePaymentFound),
+          timeoutPromise
+        ]);
         currentUser = auth.user;
         document.getElementById("userStatus").textContent =
           "Signed in as @" + auth.user.username;
         logMsg("Authenticated successfully with username and payments scopes.");
       } catch (err) {
-        logMsg("Sign-in cancelled or failed: " + (err && err.message ? err.message : err));
+        if (isDemoSimulation) {
+          currentUser = { username: "pioneer_guest" };
+          document.getElementById("userStatus").textContent =
+            "Demo Session Active (@" + currentUser.username + ")";
+          logMsg(
+            "Pi auth did not complete (" +
+              (err && err.message ? err.message : "timeout") +
+              ") — switched to Demo Session so you can test all lessons and features."
+          );
+        } else {
+          logMsg("Sign-in cancelled or timed out: " + (err && err.message ? err.message : err));
+        }
       } finally {
         loginBtn.disabled = false;
         loginBtn.textContent = "Sign in with Pi";
@@ -494,13 +525,13 @@
         if (sdk) {
           await signInWithPi();
         } else if (isDemoSimulation) {
-          currentUser = { username: "midohafez55_demo" };
+          currentUser = { username: "guest_demo" };
           document.getElementById("userStatus").textContent =
             "Demo Signed in as @" + currentUser.username;
         }
       }
 
-      var activeUsername = currentUser && currentUser.username ? currentUser.username : "midohafez55";
+      var activeUsername = currentUser && currentUser.username ? currentUser.username : "pioneer_guest";
 
       if (isDemoSimulation) {
         runDemoPaymentSimulation(activeUsername);
