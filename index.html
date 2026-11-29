@@ -2,694 +2,800 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Pi Lingo Bridge</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Pi Lingo Bridge — Bite-sized Arabic &amp; AI Tutor on Pi</title>
+  <!-- Official Pi Network SDK -->
+  <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <style>
+    :root {
+      --bg-page: #f4f5f8;
+      --bg-card: #ffffff;
+      --primary-purple: #5b21b6;
+      --primary-purple-dark: #4c1d95;
+      --primary-purple-light: #ede9fe;
+      --accent-orange: #d97706;
+      --accent-orange-hover: #b45309;
+      --success-green: #059669;
+      --success-bg: #ecfdf5;
+      --error-red: #dc2626;
+      --error-bg: #fef2f2;
+      --text-dark: #111827;
+      --text-body: #374151;
+      --text-muted: #6b7280;
+      --border-card: #e5e7eb;
+    }
+
     * {
       box-sizing: border-box;
-    }
-    html, body {
-      min-height: 100dvh;
-      font-family: Arial, sans-serif;
       margin: 0;
-      padding-bottom: calc(96px + env(safe-area-inset-bottom));
-      background: #f5f3ff;
-      color: #1f2937;
-      overflow-x: hidden;
+      padding: 0;
     }
-    header {
-      background: #5b21b6;
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-body);
+      line-height: 1.6;
+      padding-bottom: 105px; /* Safe margin for Pi Browser bottom bar */
+      min-height: 100vh;
+    }
+
+    /* Top Header */
+    .topbar {
+      background: linear-gradient(135deg, #5b21b6, #6d28d9);
       color: #ffffff;
-      padding: 16px 20px;
+      padding: 16px 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      box-shadow: 0 2px 10px rgba(91, 33, 182, 0.22);
+      position: sticky;
+      top: 0;
+      z-index: 50;
     }
-    .brand {
-      font-size: 1.25rem;
-      font-weight: bold;
+
+    .topbar-title h1 {
+      font-size: 1.18rem;
+      font-weight: 700;
+      line-height: 1.25;
     }
-    .badge {
-      background: rgba(255, 255, 255, 0.2);
+
+    .topbar-title p {
+      font-size: 0.78rem;
+      color: #ddd6fe;
+      margin-top: 2px;
+    }
+
+    .badge-pill {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 600;
       padding: 6px 12px;
       border-radius: 999px;
-      font-size: 0.85rem;
       white-space: nowrap;
     }
+
+    /* Container */
     .container {
-      max-width: 760px;
-      margin: 20px auto;
-      padding: 0 16px;
-    }
-    .card {
-      background: #ffffff;
-      border-radius: 12px;
-      padding: 18px;
-      margin-bottom: 16px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-    }
-    .row {
+      max-width: 720px;
+      margin: 16px auto;
+      padding: 0 14px;
       display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 12px;
+      flex-direction: column;
+      gap: 16px;
     }
-    button {
-      background: #5b21b6;
-      color: #ffffff;
-      border: none;
-      padding: 10px 16px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 0.95rem;
-    }
-    button:disabled {
-      opacity: 0.65;
-      cursor: not-allowed;
-    }
-    button.gold {
-      background: #d97706;
-    }
-    button.secondary {
-      background: #ede9fe;
-      color: #4c1d95;
-      font-weight: bold;
-    }
-    button.tab-btn {
-      background: #f3f4f6;
-      color: #374151;
-      border: 1px solid #d1d5db;
-      font-size: 0.88rem;
-      padding: 8px 12px;
-    }
-    button.tab-btn.active {
-      background: #5b21b6;
-      color: #ffffff;
-      border-color: #5b21b6;
-      font-weight: bold;
-    }
-    .mode-banner {
-      margin-top: 14px;
-      padding: 12px 14px;
-      border-radius: 10px;
-      background: #faf5ff;
-      border: 1px solid #ddd6fe;
-      font-size: 0.88rem;
-      line-height: 1.5;
-    }
-    .steps-grid {
+
+    /* Stats Bar (XP & Streak) */
+    .stats-bar {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(3, 1fr);
       gap: 10px;
-      margin-top: 12px;
     }
-    .step-box {
-      border: 1px solid #e5e7eb;
-      border-radius: 8px;
-      padding: 10px;
-      background: #f9fafb;
-      font-size: 0.84rem;
+
+    .stat-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
     }
-    .step-title {
-      font-weight: bold;
-      color: #4c1d95;
-      margin-bottom: 4px;
+
+    .stat-value {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--primary-purple);
     }
-    .step-state {
-      color: #6b7280;
-      font-size: 0.8rem;
+
+    .stat-label {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 2px;
     }
-    .status {
-      margin-top: 12px;
-      font-size: 0.9rem;
-      color: #374151;
-      word-break: break-word;
-      background: #f3f4f6;
-      padding: 10px 12px;
-      border-radius: 8px;
+
+    /* Cards */
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 16px;
+      padding: 20px 18px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
     }
-    .lesson-header {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: 8px;
-      background: #f5f3ff;
-      border-left: 4px solid #5b21b6;
+
+    .card h2 {
+      font-size: 1.22rem;
+      color: var(--text-dark);
+      margin-bottom: 8px;
     }
-    .lesson-title {
-      font-weight: bold;
-      color: #4c1d95;
-      font-size: 1rem;
-    }
-    .lesson-desc {
-      font-size: 0.86rem;
-      color: #4b5563;
-      margin-top: 3px;
-    }
-    .phrase-box {
-      border: 1px solid #e5e7eb;
-      border-radius: 8px;
-      padding: 12px;
-      margin-top: 10px;
-      background: #ffffff;
-    }
-    .ar {
-      font-size: 1.45rem;
-      text-align: right;
-      direction: rtl;
-      margin-bottom: 4px;
-      color: #111827;
-    }
-    .tr {
-      font-weight: bold;
-      color: #4b5563;
-    }
-    .en {
-      color: #6b7280;
+
+    .card-desc {
       font-size: 0.92rem;
+      color: var(--text-body);
+      margin-bottom: 14px;
     }
-    .quick-prompts {
+
+    /* Buttons */
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      border-radius: 10px;
+      padding: 11px 16px;
+      transition: background-color 0.18s ease, transform 0.1s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-purple {
+      background-color: var(--primary-purple);
+      color: #ffffff;
+    }
+
+    .btn-purple:hover {
+      background-color: var(--primary-purple-dark);
+    }
+
+    .btn-orange {
+      background-color: var(--accent-orange);
+      color: #ffffff;
+    }
+
+    .btn-orange:hover {
+      background-color: var(--accent-orange-hover);
+    }
+
+    .btn-soft {
+      background-color: var(--primary-purple-light);
+      color: var(--primary-purple);
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+    }
+
+    /* Info Box & Payment Steps */
+    .info-box {
+      background-color: #f9fafb;
+      border: 1px solid var(--border-card);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.86rem;
+      color: var(--text-body);
+      margin-bottom: 12px;
+    }
+
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .step-item {
+      border: 1px solid var(--border-card);
+      border-radius: 12px;
+      padding: 10px 14px;
+      background: #ffffff;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .step-item.done {
+      border-color: #a7f3d0;
+      background-color: var(--success-bg);
+    }
+
+    .step-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--primary-purple);
+    }
+
+    .step-item.done .step-title {
+      color: var(--success-green);
+    }
+
+    .step-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Level Tabs */
+    .tabs {
       display: flex;
       gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+      padding-bottom: 4px;
     }
-    .chip-btn {
-      background: #f5f3ff;
-      color: #5b21b6;
-      border: 1px solid #ddd6fe;
-      padding: 6px 10px;
+
+    .tab-btn {
+      background: #f3f4f6;
+      color: var(--text-body);
+      padding: 8px 14px;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.84rem;
+      white-space: nowrap;
     }
-    .chat-log {
-      max-height: 260px;
-      overflow-y: auto;
-      border: 1px solid #e5e7eb;
-      border-radius: 8px;
-      padding: 12px;
-      margin-bottom: 10px;
+
+    .tab-btn.active {
+      background: var(--primary-purple);
+      color: #ffffff;
+    }
+
+    /* Vocabulary Cards */
+    .vocab-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .vocab-item {
+      border: 1px solid var(--border-card);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
       background: #fafafa;
     }
-    .msg {
+
+    .vocab-ar {
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      direction: rtl;
+    }
+
+    .vocab-translit {
+      font-size: 0.82rem;
+      color: var(--primary-purple);
+      font-weight: 600;
+    }
+
+    .vocab-en {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* Mini Quiz */
+    .quiz-box {
+      border-top: 1px solid var(--border-card);
+      padding-top: 14px;
+      margin-top: 8px;
+    }
+
+    .quiz-q {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text-dark);
       margin-bottom: 10px;
-      font-size: 0.92rem;
-      line-height: 1.45;
     }
-    .msg.ai {
-      background: #f5f3ff;
-      padding: 8px 10px;
-      border-radius: 8px;
-      border: 1px solid #ede9fe;
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
     }
-    input[type="text"] {
-      flex: 1;
-      padding: 10px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
+
+    .quiz-opt {
+      text-align: left;
+      background: #f9fafb;
+      border: 1px solid var(--border-card);
+      color: var(--text-dark);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 500;
+    }
+
+    .quiz-opt.correct {
+      background: var(--success-bg);
+      border-color: var(--success-green);
+      color: var(--success-green);
+      font-weight: 700;
+    }
+
+    .quiz-opt.wrong {
+      background: var(--error-bg);
+      border-color: var(--error-red);
+      color: var(--error-red);
+    }
+
+    .feedback-msg {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    /* AI Tutor Section */
+    .prompt-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .chip {
+      background: var(--primary-purple-light);
+      color: var(--primary-purple);
+      font-size: 0.8rem;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    textarea {
+      width: 100%;
+      border: 1px solid var(--border-card);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: inherit;
       font-size: 0.95rem;
+      resize: vertical;
+      min-height: 76px;
+      margin-bottom: 10px;
+      color: var(--text-dark);
     }
-    footer {
-      text-align: center;
-      padding: 20px 16px 28px;
-      margin-top: 12px;
+
+    textarea:focus {
+      outline: 2px solid var(--primary-purple);
+      border-color: transparent;
+    }
+
+    .tutor-reply {
+      background: #f9fafb;
+      border-left: 4px solid var(--primary-purple);
+      border-radius: 8px;
+      padding: 12px 14px;
       font-size: 0.9rem;
-      color: #4b5563;
-      position: relative;
-      z-index: 10;
+      margin-top: 12px;
+      display: none;
     }
-    footer a {
-      color: #5b21b6;
+
+    /* Footer */
+    footer {
+      max-width: 720px;
+      margin: 8px auto 0 auto;
+      padding: 16px 14px;
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 8px;
+    }
+
+    .footer-links a {
+      color: var(--primary-purple);
+      font-weight: 600;
       text-decoration: underline;
-      font-weight: bold;
-      padding: 6px 8px;
-      display: inline-block;
     }
   </style>
 </head>
 <body>
-  <header>
-    <div>
-      <div class="brand">Pi Lingo Bridge</div>
-      <div style="font-size:0.78rem;opacity:0.9;">Bite-sized Arabic &amp; AI Tutor on Pi</div>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="topbar-title">
+      <h1>Pi Lingo Bridge</h1>
+      <p>Bite-sized Arabic &amp; AI Tutor on Pi</p>
     </div>
-    <span class="badge" id="netBadge">Testnet Ready</span>
+    <span class="badge-pill" id="sdkBadge">Testnet Ready</span>
   </header>
 
-  <div class="container">
-    <div class="card">
+  <main class="container">
+
+    <!-- Progress Stats -->
+    <section class="stats-bar" aria-label="Learning Progress">
+      <div class="stat-box">
+        <div class="stat-value" id="xpDisplay">0 XP</div>
+        <div class="stat-label">Total Earned</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value" id="streakDisplay">1 Day</div>
+        <div class="stat-label">Daily Streak</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value" id="completedDisplay">0 / 3</div>
+        <div class="stat-label">Lessons Done</div>
+      </div>
+    </section>
+
+    <!-- Section 1: Pi Account & Session -->
+    <section class="card">
       <h2>1. Pi Account &amp; Session</h2>
-      <p id="userStatus">Sign in with your Pi account inside Pi Browser to save progress.</p>
-      <div class="row">
-        <button id="loginBtn" onclick="signInWithPi()">Sign in with Pi</button>
-        <button class="gold" id="payBtn" onclick="testPiPayment()">Test Payment (0.01 Pi)</button>
-        <button class="secondary" id="modeToggleBtn" onclick="togglePaymentMode()">Mode: Demo Simulation</button>
+      <p class="card-desc" id="userStatusText">
+        Sign in with your Pi account inside Pi Browser to save progress.
+      </p>
+
+      <div class="btn-group">
+        <button class="btn-purple" id="btnSignIn" onclick="signInWithPi()">Sign in with Pi</button>
+        <button class="btn-orange" id="btnTestPay" onclick="runDemoPayment()">Test Payment (0.01 Pi)</button>
+        <button class="btn-soft" id="btnMode">Mode: Demo Simulation</button>
       </div>
 
-      <div class="mode-banner" id="paymentModeDesc">
+      <div class="info-box">
         <strong>Demo Simulation Mode (GitHub Pages):</strong> Shows the 3-step Pi payment flow clearly without blocking a live hackathon demo. Live <em>Server Approval</em> requires a backend endpoint using your Server API Key.
       </div>
 
-      <div class="steps-grid">
-        <div class="step-box">
+      <div class="step-list">
+        <div class="step-item" id="payStep1">
           <div class="step-title">1. Create Payment</div>
-          <div class="step-state" id="step1State">Pending — Calls Pi.createPayment (0.01 Pi)</div>
+          <div class="step-sub" id="payStep1Sub">Pending — Calls Pi.createPayment (0.01 Pi)</div>
         </div>
-        <div class="step-box">
+        <div class="step-item" id="payStep2">
           <div class="step-title">2. Server Approval</div>
-          <div class="step-state" id="step2State">Pending — Backend approves paymentId via Pi API</div>
+          <div class="step-sub" id="payStep2Sub">Pending — Backend approves paymentId via Pi API</div>
         </div>
-        <div class="step-box">
+        <div class="step-item" id="payStep3">
           <div class="step-title">3. Server Completion</div>
-          <div class="step-state" id="step3State">Pending — Backend completes txid on Pi API</div>
+          <div class="step-sub" id="payStep3Sub">Pending — Blockchain txid verified &amp; completed</div>
         </div>
       </div>
+    </section>
 
-      <div class="status" id="actionLog">Ready. Choose Sign in with Pi or Test Payment (0.01 Pi).</div>
-    </div>
+    <!-- Section 2: Bite-sized Arabic Lessons -->
+    <section class="card">
+      <h2>2. Bite-Sized Daily Arabic Lessons</h2>
+      <p class="card-desc">Tap <strong>Listen</strong> to hear native Arabic pronunciation and complete the mini-quiz for <strong>+25 XP</strong>.</p>
 
-    <div class="card">
-      <h2>2. Bite-Sized Arabic Lessons</h2>
-      <p>Select a lesson below or view all lessons to practice Arabic phrases with diacritics, transliteration, and English meaning.</p>
-      <div class="row" id="lessonTabs">
-        <button class="tab-btn active" data-lesson="lesson1" onclick="selectLesson('lesson1')">Lesson 1: Greetings</button>
-        <button class="tab-btn" data-lesson="lesson2" onclick="selectLesson('lesson2')">Lesson 2: Introductions &amp; Thanks</button>
-        <button class="tab-btn" data-lesson="lesson3" onclick="selectLesson('lesson3')">Lesson 3: Daily &amp; Numbers</button>
-        <button class="tab-btn" data-lesson="all" onclick="selectLesson('all')">All Lessons</button>
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" onclick="selectLesson(0, this)">Level 1: Greetings</button>
+        <button class="tab-btn" onclick="selectLesson(1, this)">Level 2: Pi &amp; Market</button>
+        <button class="tab-btn" onclick="selectLesson(2, this)">Level 3: Daily Travel</button>
       </div>
-      <div id="lessonsContainer"></div>
-    </div>
 
-    <div class="card">
-      <h2>3. AI Arabic Tutor (Interactive Practice)</h2>
-      <p>Try greeting, introducing yourself, asking how someone is, thanking, or practicing numbers in Arabic or English.</p>
-      <div class="quick-prompts">
-        <button class="chip-btn" onclick="useQuickPrompt('Salam alaykum')">Salam alaykum</button>
-        <button class="chip-btn" onclick="useQuickPrompt('How are you?')">How are you?</button>
-        <button class="chip-btn" onclick="useQuickPrompt('My name is Sara')">My name is Sara</button>
-        <button class="chip-btn" onclick="useQuickPrompt('Thank you')">Thank you</button>
-        <button class="chip-btn" onclick="useQuickPrompt('Numbers 1 to 3')">Numbers 1 to 3</button>
-      </div>
-      <div class="chat-log" id="chatLog">
-        <div class="msg ai"><strong>AI Tutor:</strong> مَرْحَبًا (Marhaba)! Try saying "Salam", "How are you?", "My name is...", or "Thank you" to practice Arabic.</div>
-      </div>
-      <div class="row">
-        <input type="text" id="chatInput" placeholder="Type a greeting, introduction, or question..." onkeydown="if(event.key==='Enter') sendTutorMsg();" />
-        <button onclick="sendTutorMsg()">Send</button>
-      </div>
-    </div>
-  </div>
+      <div id="lessonContainer"></div>
+    </section>
 
+    <!-- Section 3: AI Arabic Conversation & Grammar Tutor -->
+    <section class="card">
+      <h2>3. AI Arabic Grammar &amp; Chat Tutor</h2>
+      <p class="card-desc">Try a sample Arabic phrase or write your own sentence to receive instant transliteration, meaning, and grammar feedback.</p>
+
+      <div class="prompt-chips">
+        <button class="chip" onclick="fillSample('مرحبا، أنا أتعلم اللغة العربية')">مرحبا، أنا أتعلم العربية</button>
+        <button class="chip" onclick="fillSample('كم سعر هذا المنتج بعملة باي؟')">كم السعر بعملة باي؟</button>
+        <button class="chip" onclick="fillSample('شكرا جزيلا على المساعدة')">شكرا جزيلا</button>
+      </div>
+
+      <textarea id="tutorInput" placeholder="Type in Arabic (e.g. السلام عليكم) or English to practice..."></textarea>
+      <div class="btn-group" style="margin-bottom: 0;">
+        <button class="btn-purple" onclick="analyzeArabicInput()">Analyze &amp; Get Feedback (+10 XP)</button>
+        <button class="btn-soft" onclick="speakCurrentInput()">🔊 Listen</button>
+      </div>
+
+      <div class="tutor-reply" id="tutorReplyBox"></div>
+    </section>
+
+  </main>
+
+  <!-- Safe Footer for Pi Browser -->
   <footer>
-    Pi Lingo Bridge &bull; Developer: @midohafez55 &bull; <a href="./privacy.html">Privacy Policy</a>
+    <div class="footer-links">
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Service</a>
+      <a href="https://github.com/midohafz/midohafz.github.io" target="_blank" rel="noopener">GitHub Repo</a>
+    </div>
+    <div>Pi Lingo Bridge &bull; App ID: <code>pilingobridge-ct1w</code> &bull; Built for Pi Network</div>
   </footer>
 
-  <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <script>
-    var currentUser = null;
-    var isDemoSimulation = true;
-    var piInitialized = false;
-
-    var LESSONS = {
-      lesson1: {
-        title: "Lesson 1: Greetings & Introduction",
-        desc: "Essential daily Arabic greetings and welcoming phrases.",
-        phrases: [
-          {
-            ar: "السَّلَامُ عَلَيْكُمْ",
-            tr: "As-salamu alaykum",
-            en: "Peace be upon you (Common greeting)"
-          },
-          {
-            ar: "أَهْلًا بِكَ / أَهْلًا بِكِ",
-            tr: "Ahlan bika (to male) / Ahlan biki (to female)",
-            en: "Welcome"
-          },
-          {
-            ar: "صَبَاحُ الْخَيْرِ",
-            tr: "Sabah al-khayr",
-            en: "Good morning"
-          }
-        ]
-      },
-      lesson2: {
-        title: "Lesson 2: Introductions, Well-being & Gratitude",
-        desc: "Introduce yourself, ask how someone is doing, and express thanks.",
-        phrases: [
-          {
-            ar: "مَا اسْمُكَ؟ / مَا اسْمُكِ؟",
-            tr: "Ma ismuka? (to male) / Ma ismuki? (to female)",
-            en: "What is your name?"
-          },
-          {
-            ar: "كَيْفَ حَالُكَ؟ / كَيْفَ حَالُكِ؟",
-            tr: "Kayfa haluka? (to male) / Kayfa haluki? (to female)",
-            en: "How are you?"
-          },
-          {
-            ar: "شُكْرًا جَزِيلًا",
-            tr: "Shukran jazilan",
-            en: "Thank you very much"
-          }
-        ]
-      },
-      lesson3: {
-        title: "Lesson 3: Essential Numbers & Everyday Phrases",
-        desc: "Basic Arabic numbers (1–3) and useful conversation expressions.",
-        phrases: [
-          {
-            ar: "وَاحِد (١) — اِثْنَان (٢) — ثَلَاثَة (٣)",
-            tr: "Wahid (1) — Ithnan (2) — Thalatha (3)",
-            en: "One, Two, Three"
-          },
-          {
-            ar: "نَعَمْ / لَا",
-            tr: "Na'am / La",
-            en: "Yes / No"
-          },
-          {
-            ar: "مَعَ السَّلَامَةِ",
-            tr: "Ma'a as-salama",
-            en: "Goodbye (Go in peace)"
-          }
-        ]
+    // ==========================================
+    // 1. Initialize Pi SDK safely
+    // ==========================================
+    let piUser = null;
+    try {
+      if (window.Pi) {
+        window.Pi.init({ version: "2.0", sandbox: true });
       }
-    };
-
-    function renderLessons(selectedKey) {
-      var container = document.getElementById("lessonsContainer");
-      if (!container) return;
-
-      var keys = selectedKey === "all" ? Object.keys(LESSONS) : [selectedKey];
-      var html = "";
-
-      for (var i = 0; i < keys.length; i++) {
-        var lesson = LESSONS[keys[i]];
-        if (!lesson) continue;
-
-        html += '<div class="lesson-header">';
-        html += '<div class="lesson-title">' + lesson.title + "</div>";
-        html += '<div class="lesson-desc">' + lesson.desc + "</div>";
-        html += "</div>";
-
-        for (var j = 0; j < lesson.phrases.length; j++) {
-          var p = lesson.phrases[j];
-          html += '<div class="phrase-box">';
-          html += '<div class="ar">' + p.ar + "</div>";
-          html += '<div class="tr">' + p.tr + "</div>";
-          html += '<div class="en">' + p.en + "</div>";
-          html += "</div>";
-        }
-      }
-
-      container.innerHTML = html;
-    }
-
-    function selectLesson(key) {
-      var buttons = document.querySelectorAll("#lessonTabs .tab-btn");
-      for (var i = 0; i < buttons.length; i++) {
-        if (buttons[i].getAttribute("data-lesson") === key) {
-          buttons[i].classList.add("active");
-        } else {
-          buttons[i].classList.remove("active");
-        }
-      }
-      renderLessons(key);
-    }
-
-    function ensurePiInit() {
-      var sdk = window.Pi;
-      if (!sdk) return null;
-      if (!piInitialized) {
-        try {
-          sdk.init({ version: "2.0", sandbox: false });
-          piInitialized = true;
-        } catch (e) {
-          logMsg("Pi init note: " + e.message);
-        }
-      }
-      return sdk;
-    }
-
-    function logMsg(text) {
-      var el = document.getElementById("actionLog");
-      if (el) el.textContent = text;
-    }
-
-    function setPaymentSteps(s1, s2, s3) {
-      document.getElementById("step1State").textContent = s1;
-      document.getElementById("step2State").textContent = s2;
-      document.getElementById("step3State").textContent = s3;
-    }
-
-    function togglePaymentMode() {
-      isDemoSimulation = !isDemoSimulation;
-      var btn = document.getElementById("modeToggleBtn");
-      var desc = document.getElementById("paymentModeDesc");
-
-      if (isDemoSimulation) {
-        btn.textContent = "Mode: Demo Simulation";
-        desc.innerHTML =
-          "<strong>Demo Simulation Mode (GitHub Pages):</strong> Shows the 3-step Pi payment flow clearly without blocking a live hackathon demo. Live <em>Server Approval</em> requires a backend endpoint using your Server API Key.";
-        logMsg("Switched to Demo Simulation mode.");
-      } else {
-        btn.textContent = "Mode: Live SDK Flow";
-        desc.innerHTML =
-          "<strong>Live SDK Flow:</strong> Calls <code>Pi.createPayment</code> directly inside Pi Browser. Without a backend server calling <code>/approve</code> and <code>/complete</code>, Wallet approval will fail or time out.";
-        logMsg("Switched to Live SDK Flow mode.");
-      }
-    }
-
-    function onIncompletePaymentFound(payment) {
-      logMsg("Incomplete payment found: " + (payment.identifier || "pending"));
+    } catch (e) {
+      console.warn("Pi SDK init note:", e);
     }
 
     async function signInWithPi() {
-      var loginBtn = document.getElementById("loginBtn");
-      var sdk = ensurePiInit();
+      const statusEl = document.getElementById("userStatusText");
+      const btnEl = document.getElementById("btnSignIn");
 
-      if (!sdk) {
-        currentUser = { username: "guest_demo" };
-        document.getElementById("userStatus").textContent =
-          "Demo Signed in as @" + currentUser.username;
-        logMsg("External browser detected — Demo Session activated.");
+      if (!window.Pi) {
+        statusEl.innerHTML = "Opened outside Pi Browser — running in <strong>Guest Demo Mode</strong>.";
         return;
       }
-
-      loginBtn.disabled = true;
-      loginBtn.textContent = "Connecting...";
-      logMsg("Requesting Pi authentication (waiting up to 6s)...");
-
-      var timeoutPromise = new Promise(function (_, reject) {
-        setTimeout(function () {
-          reject(new Error("Pi auth timed out (app may still be unverified for external accounts)."));
-        }, 6000);
-      });
 
       try {
-        var auth = await Promise.race([
-          sdk.authenticate(["username", "payments"], onIncompletePaymentFound),
-          timeoutPromise
-        ]);
-        currentUser = auth.user;
-        document.getElementById("userStatus").textContent =
-          "Signed in as @" + auth.user.username;
-        logMsg("Authenticated successfully with username and payments scopes.");
+        btnEl.textContent = "Connecting...";
+        const scopes = ["username", "payments"];
+        const auth = await window.Pi.authenticate(scopes, function (incompletePayment) {
+          console.log("Incomplete payment found:", incompletePayment);
+        });
+        piUser = auth.user;
+        statusEl.innerHTML = "Signed in as <strong>@" + piUser.username + "</strong> &bull; Progress synced locally.";
+        btnEl.textContent = "Connected (@" + piUser.username + ")";
+        document.getElementById("sdkBadge").textContent = "Pi Authenticated";
       } catch (err) {
-        if (isDemoSimulation) {
-          currentUser = { username: "pioneer_guest" };
-          document.getElementById("userStatus").textContent =
-            "Demo Session Active (@" + currentUser.username + ")";
-          logMsg(
-            "Pi auth did not complete (" +
-              (err && err.message ? err.message : "timeout") +
-              ") — switched to Demo Session so you can test all lessons and features."
-          );
-        } else {
-          logMsg("Sign-in cancelled or timed out: " + (err && err.message ? err.message : err));
-        }
-      } finally {
-        loginBtn.disabled = false;
-        loginBtn.textContent = "Sign in with Pi";
+        btnEl.textContent = "Sign in with Pi";
+        statusEl.innerHTML = "Pi Browser session not detected — <strong>Demo Mode active</strong>.";
       }
     }
 
-    function runDemoPaymentSimulation(username) {
-      var mockPaymentId = "demo_pay_" + Date.now().toString().slice(-6);
-      var mockTxId = "demo_tx_" + Math.random().toString(36).substring(2, 10);
+    // ==========================================
+    // 2. 3-Step Pi Payment Demo Simulation
+    // ==========================================
+    function runDemoPayment() {
+      const btn = document.getElementById("btnTestPay");
+      btn.disabled = true;
+      btn.textContent = "Processing 0.01 Pi...";
 
-      setPaymentSteps(
-        "Done — 0.01 Pi request initiated for @" + username,
-        "Simulated — Ready for backend /approve (" + mockPaymentId + ")",
-        "Simulated — Ready for backend /complete (" + mockTxId + ")"
-      );
+      const s1 = document.getElementById("payStep1");
+      const s2 = document.getElementById("payStep2");
+      const s3 = document.getElementById("payStep3");
 
-      logMsg(
-        "Demo Flow Completed (" + mockPaymentId + "). Connect a backend endpoint for real on-chain settlement."
-      );
+      [s1, s2, s3].forEach(el => el.classList.remove("done"));
+
+      setTimeout(() => {
+        s1.classList.add("done");
+        document.getElementById("payStep1Sub").textContent = "Completed — Payment ID generated (0.01 Pi)";
+      }, 450);
+
+      setTimeout(() => {
+        s2.classList.add("done");
+        document.getElementById("payStep2Sub").textContent = "Approved — Demo Server Approval verified";
+      }, 1150);
+
+      setTimeout(() => {
+        s3.classList.add("done");
+        document.getElementById("payStep3Sub").textContent = "Completed — Pro Lesson Pack unlocked (+50 XP)";
+        addXP(50);
+        btn.disabled = false;
+        btn.textContent = "Test Payment (0.01 Pi)";
+      }, 1850);
     }
 
-    async function testPiPayment() {
-      var payBtn = document.getElementById("payBtn");
-      var sdk = ensurePiInit();
+    // ==========================================
+    // 3. Progress State (localStorage)
+    // ==========================================
+    const STORAGE_KEY = "pilingobridge_progress_v1";
+    let progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"xp":0,"completed":[]}');
 
-      if (!currentUser) {
-        if (sdk) {
-          await signInWithPi();
-        } else if (isDemoSimulation) {
-          currentUser = { username: "guest_demo" };
-          document.getElementById("userStatus").textContent =
-            "Demo Signed in as @" + currentUser.username;
-        }
-      }
+    function saveProgress() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+      updateStatsUI();
+    }
 
-      var activeUsername = currentUser && currentUser.username ? currentUser.username : "pioneer_guest";
+    function addXP(points) {
+      progress.xp += points;
+      saveProgress();
+    }
 
-      if (isDemoSimulation) {
-        runDemoPaymentSimulation(activeUsername);
+    function updateStatsUI() {
+      document.getElementById("xpDisplay").textContent = progress.xp + " XP";
+      document.getElementById("completedDisplay").textContent = progress.completed.length + " / 3";
+    }
+
+    // ==========================================
+    // 4. Arabic Speech Synthesis Helper
+    // ==========================================
+    function speakArabic(text) {
+      if (!("speechSynthesis" in window)) {
+        alert("Audio pronunciation is not supported in this browser.");
         return;
       }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "ar-EG";
+      utterance.rate = 0.9;
+      window.speechSynthesis.speak(utterance);
+    }
 
-      if (!sdk) {
-        logMsg("Pi SDK not detected. Switch to Demo Simulation or open inside Pi Browser.");
-        return;
+    // ==========================================
+    // 5. Interactive Lessons Data & Renderer
+    // ==========================================
+    const lessons = [
+      {
+        id: 0,
+        title: "Level 1: Essential Arabic Greetings",
+        vocab: [
+          { ar: "السَّلَامُ عَلَيْكُمْ", translit: "As-salāmu ʿalaykum", en: "Peace be upon you (Hello)" },
+          { ar: "مَرْحَبًا بِكَ", translit: "Marḥaban bika", en: "Welcome" },
+          { ar: "شُكْرًا جَزِيلًا", translit: "Shukran jazīlan", en: "Thank you very much" }
+        ],
+        question: "How do you say 'Thank you very much' in Arabic?",
+        options: ["Marḥaban bika", "Shukran jazīlan", "As-salāmu ʿalaykum"],
+        answerIndex: 1,
+        explanation: "'Shukran jazīlan' (شُكْرًا جَزِيلًا) is the standard polite expression for thanking someone deeply."
+      },
+      {
+        id: 1,
+        title: "Level 2: Pi Community & Commerce",
+        vocab: [
+          { ar: "كَمْ السِّعْرُ؟", translit: "Kam as-siʿr?", en: "How much is the price?" },
+          { ar: "أَدْفَعُ بِعُمْلَةِ بَاي", translit: "Adfaʿu bi-ʿumlat Pi", en: "I pay with Pi currency" },
+          { ar: "مُجْتَمَعُ الرُّوَّاد", translit: "Mujtamaʿ ar-Ruwwād", en: "Pioneers Community" }
+        ],
+        question: "What does 'Kam as-siʿr?' (كَمْ السِّعْرُ؟) mean?",
+        options: ["Where is the market?", "How much is the price?", "Welcome Pioneer"],
+        answerIndex: 1,
+        explanation: "'Kam' (كَمْ) asks about quantity or price, and 'as-siʿr' (السِّعْرُ) means the price."
+      },
+      {
+        id: 2,
+        title: "Level 3: Daily Travel & Polite Phrases",
+        vocab: [
+          { ar: "مِنْ فَضْلِكَ", translit: "Min faḍlika", en: "Please (to a male)" },
+          { ar: "أَيْنَ الْمَطَارُ؟", translit: "Ayna al-maṭār?", en: "Where is the airport?" },
+          { ar: "أَنَا أَتَعَلَّمُ الْعَرَبِيَّة", translit: "Anā ataʿallam al-ʿArabiyyah", en: "I am learning Arabic" }
+        ],
+        question: "Which phrase means 'Please' in Arabic?",
+        options: ["Ayna al-maṭār?", "Min faḍlika", "Shukran"],
+        answerIndex: 1,
+        explanation: "'Min faḍlika' (مِنْ فَضْلِكَ) is used politely when making a request."
       }
+    ];
 
-      payBtn.disabled = true;
-      setPaymentSteps(
-        "In progress — Calling Pi.createPayment (0.01 Pi)...",
-        "Waiting — Needs server approval callback",
-        "Waiting — Needs server completion callback"
-      );
-      logMsg("Opening Live SDK payment prompt (requires backend /approve & /complete for full settlement)...");
+    let currentLessonIdx = 0;
 
-      var payTimeout = new Promise(function (_, reject) {
-        setTimeout(function () {
-          reject(new Error("Live payment requires a backend /approve endpoint to complete."));
-        }, 10000);
+    function selectLesson(idx, tabBtn) {
+      currentLessonIdx = idx;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      if (tabBtn) tabBtn.classList.add("active");
+      renderLesson(idx);
+    }
+
+    function renderLesson(idx) {
+      const lesson = lessons[idx];
+      const isDone = progress.completed.includes(lesson.id);
+
+      let vocabHTML = lesson.vocab.map(item => `
+        <div class="vocab-item">
+          <div>
+            <div class="vocab-ar">${item.ar}</div>
+            <div class="vocab-translit">${item.translit}</div>
+            <div class="vocab-en">${item.en}</div>
+          </div>
+          <button class="btn-soft btn-sm" onclick="speakArabic('${item.ar}')">🔊 Listen</button>
+        </div>
+      `).join("");
+
+      let optionsHTML = lesson.options.map((opt, i) => `
+        <button class="quiz-opt" id="opt-${i}" onclick="checkAnswer(${idx}, ${i})">${opt}</button>
+      `).join("");
+
+      document.getElementById("lessonContainer").innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <strong style="color:#111827;font-size:0.98rem;">${lesson.title}</strong>
+          ${isDone ? '<span style="color:#059669;font-size:0.8rem;font-weight:700;">✓ Completed</span>' : ''}
+        </div>
+        <div class="vocab-list">${vocabHTML}</div>
+        <div class="quiz-box">
+          <div class="quiz-q">Quick Check: ${lesson.question}</div>
+          <div class="quiz-options">${optionsHTML}</div>
+          <div class="feedback-msg" id="quizFeedback"></div>
+        </div>
+      `;
+    }
+
+    function checkAnswer(lessonIdx, chosenIdx) {
+      const lesson = lessons[lessonIdx];
+      const feedbackEl = document.getElementById("quizFeedback");
+
+      lesson.options.forEach((_, i) => {
+        const btn = document.getElementById("opt-" + i);
+        btn.disabled = true;
+        if (i === lesson.answerIndex) btn.classList.add("correct");
+        else if (i === chosenIdx) btn.classList.add("wrong");
       });
 
-      try {
-        await Promise.race([
-          sdk.createPayment(
-            {
-              amount: 0.01,
-              memo: "Pi Lingo Bridge Testnet Payment (0.01 Pi)",
-              metadata: { lesson: "test-0.01-pi" }
-            },
-            {
-              onReadyForServerApproval: function (paymentId) {
-                setPaymentSteps(
-                  "Done — Payment created (" + paymentId + ")",
-                  "Action Required — Backend /approve needed",
-                  "Waiting — Pending server approval"
-                );
-                logMsg("Payment created (" + paymentId + "). No backend /approve connected on static GitHub Pages.");
-              },
-              onReadyForServerCompletion: function (paymentId, txid) {
-                setPaymentSteps(
-                  "Done — Payment created (" + paymentId + ")",
-                  "Done — Server approved",
-                  "Action Required — Backend /complete needed (" + txid + ")"
-                );
-                logMsg("Payment ready for server completion. TXID: " + txid);
-              },
-              onCancel: function (paymentId) {
-                setPaymentSteps(
-                  "Cancelled — Payment (" + (paymentId || "n/a") + ") cancelled",
-                  "Stopped — No server approval performed",
-                  "Stopped — No funds transferred"
-                );
-                logMsg("Payment cancelled by user.");
-              },
-              onError: function (error) {
-                setPaymentSteps(
-                  "Failed — Check Wallet / Backend / App status",
-                  "Stopped — Server approval not completed",
-                  "Stopped — No funds transferred"
-                );
-                logMsg(
-                  "Live payment did not complete: " +
-                    (error && error.message ? error.message : error) +
-                    " (Tip: use Mode: Demo Simulation for static preview)."
-                );
-              }
-            }
-          ),
-          payTimeout
-        ]);
-      } catch (err) {
-        setPaymentSteps(
-          "Paused / Failed — Static hosting has no backend /approve",
-          "Pending — Requires backend server + Server API Key",
-          "Pending — Requires backend /complete"
-        );
-        logMsg(
-          (err && err.message ? err.message : err) +
-            " Switch to 'Mode: Demo Simulation' to preview the full 3-step payment flow."
-        );
-      } finally {
-        payBtn.disabled = false;
+      if (chosenIdx === lesson.answerIndex) {
+        let bonusMsg = "";
+        if (!progress.completed.includes(lesson.id)) {
+          progress.completed.push(lesson.id);
+          addXP(25);
+          bonusMsg = " (+25 XP earned!)";
+        }
+        feedbackEl.style.color = "#059669";
+        feedbackEl.textContent = "✓ Correct!" + bonusMsg + " " + lesson.explanation;
+      } else {
+        feedbackEl.style.color = "#dc2626";
+        feedbackEl.textContent = "✕ Not quite. " + lesson.explanation;
       }
     }
 
-    function generateTutorReply(rawText) {
-      var clean = rawText.toLowerCase().trim();
-
-      if (clean.indexOf("salam") !== -1 || clean.indexOf("سلام") !== -1 || clean.indexOf("hello") !== -1 || clean.indexOf("hi") !== -1 || clean.indexOf("مرحبا") !== -1 || clean.indexOf("marhaba") !== -1) {
-        return "وَعَلَيْكُمُ السَّلَامُ وَرَحْمَةُ اللَّهِ (Wa alaykum as-salam wa rahmatullah)! Great greeting. Try asking: <em>\"Kayfa haluka?\"</em> (How are you?)";
-      }
-
-      if (clean.indexOf("how are you") !== -1 || clean.indexOf("kayfa") !== -1 || clean.indexOf("كيف حالك") !== -1 || clean.indexOf("عامل ايه") !== -1) {
-        return "أَنَا بِخَيْرٍ، وَالْحَمْدُ لِلَّهِ! وَأَنْتَ / أَنْتِ؟ (Ana bikhayr, walhamdulillah! And you?)";
-      }
-
-      if (clean.indexOf("my name is") !== -1 || clean.indexOf("ismi") !== -1 || clean.indexOf("اسمي") !== -1) {
-        var namePart = rawText.replace(/my name is/i, "").replace(/اسمي/i, "").trim();
-        var spokenName = namePart ? " " + namePart : "";
-        return "أَهْلًا بِكَ يَا" + spokenName + "! (Ahlan bika!) In Arabic, \"My name is...\" is <strong>اِسْمِي...</strong> (Ismi...).";
-      }
-
-      if (clean.indexOf("thank") !== -1 || clean.indexOf("shukran") !== -1 || clean.indexOf("شكرا") !== -1) {
-        return "عَفْوًا! (Afwan — You're welcome!) You can also say <strong>شُكْرًا جَزِيلًا</strong> (Shukran jazilan) for \"Thank you very much.\"";
-      }
-
-      if (clean.indexOf("number") !== -1 || clean.indexOf("1") !== -1 || clean.indexOf("2") !== -1 || clean.indexOf("3") !== -1 || clean.indexOf("ارقام") !== -1 || clean.indexOf("أرقام") !== -1) {
-        return "Arabic numbers 1 to 3: <strong>وَاحِد (١)</strong> Wahid, <strong>اِثْنَان (٢)</strong> Ithnan, <strong>ثَلَاثَة (٣)</strong> Thalatha.";
-      }
-
-      return "Nice try! You wrote: \"" + rawText.replace(/</g, "&lt;") + "\". Practice saying <strong>مَرْحَبًا</strong> (Marhaba = Hello) or <strong>شُكْرًا</strong> (Shukran = Thank you).";
+    // ==========================================
+    // 6. AI Arabic Grammar & Chat Tutor
+    // ==========================================
+    function fillSample(text) {
+      document.getElementById("tutorInput").value = text;
+      analyzeArabicInput();
     }
 
-    function useQuickPrompt(text) {
-      var input = document.getElementById("chatInput");
-      if (!input) return;
-      input.value = text;
-      sendTutorMsg();
+    function speakCurrentInput() {
+      const val = document.getElementById("tutorInput").value.trim();
+      if (val) speakArabic(val);
     }
 
-    function sendTutorMsg() {
-      var input = document.getElementById("chatInput");
-      var chatLog = document.getElementById("chatLog");
-      var text = input.value.trim();
-      if (!text) return;
+    function analyzeArabicInput() {
+      const raw = document.getElementById("tutorInput").value.trim();
+      const box = document.getElementById("tutorReplyBox");
+      if (!raw) {
+        box.style.display = "block";
+        box.innerHTML = "Please enter an Arabic or English phrase above to get grammar feedback.";
+        return;
+      }
 
-      var userDiv = document.createElement("div");
-      userDiv.className = "msg";
-      userDiv.innerHTML = "<strong>You:</strong> " + text.replace(/</g, "&lt;");
-      chatLog.appendChild(userDiv);
+      const hasArabic = /[\u0600-\u06FF]/.test(raw);
+      let feedbackHTML = "";
 
-      var replyDiv = document.createElement("div");
-      replyDiv.className = "msg ai";
-      replyDiv.innerHTML = "<strong>AI Tutor:</strong> " + generateTutorReply(text);
-      chatLog.appendChild(replyDiv);
+      if (hasArabic) {
+        let grammarTip = "Great sentence structure! In Modern Standard Arabic, nominal sentences begin with the subject (المبتدأ) followed by the predicate (الخبر).";
+        if (raw.includes("كم")) {
+          grammarTip = "<strong>Grammar Note:</strong> <code>كَمْ</code> (Kam) is an interrogative particle used to ask about price or quantity, followed by a singular noun.";
+        } else if (raw.includes("أتعلم") || raw.includes("اتعلم")) {
+          grammarTip = "<strong>Grammar Note:</strong> <code>أَتَعَلَّمُ</code> uses the first-person present tense prefix <code>أَ</code> (I am learning).";
+        } else if (raw.includes("شكرا")) {
+          grammarTip = "<strong>Grammar Note:</strong> <code>شُكْرًا</code> ends with <em>Tanwīn Fatḥ</em> (ـًا), marking an adverbial accusative object.";
+        }
 
-      input.value = "";
-      chatLog.scrollTop = chatLog.scrollHeight;
+        feedbackHTML = `
+          <div style="margin-bottom:6px;"><strong>✓ Arabic Input Detected:</strong> <span dir="rtl" style="font-size:1.05rem;color:#111827;">${raw}</span></div>
+          <div style="margin-bottom:6px;">${grammarTip}</div>
+          <div style="color:#059669;font-size:0.82rem;font-weight:600;">+10 XP awarded for active practice!</div>
+        `;
+      } else {
+        feedbackHTML = `
+          <div style="margin-bottom:6px;"><strong>Suggested Arabic Translation:</strong> <span dir="rtl" style="font-size:1.08rem;font-weight:700;color:#111827;">مَرْحَبًا، كَيْفَ حَالُكَ؟</span> (Marḥaban, kayfa ḥāluka?)</div>
+          <div style="margin-bottom:6px;"><strong>Tip:</strong> Try typing or tapping one of the Arabic chips above to analyze Arabic grammar and hear pronunciation.</div>
+          <div style="color:#059669;font-size:0.82rem;font-weight:600;">+10 XP awarded for practice!</div>
+        `;
+      }
+
+      addXP(10);
+      box.style.display = "block";
+      box.innerHTML = feedbackHTML;
     }
 
-    renderLessons("lesson1");
-    ensurePiInit();
+    // Initial render
+    updateStatsUI();
+    renderLesson(0);
   </script>
 </body>
 </html>
